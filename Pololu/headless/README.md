@@ -37,7 +37,7 @@ manually if Imager does not run on your system.  In either case, you want to ena
 ssh and create a user account when writing the OS to the SD card.  If using a Pi
 Zero W, you can also enable the wifi although I have never done it.  Look online.
 
-We choose the lite version of the OS since we do not expect to use a monitor for
+We choose the lite version of the latest (Trixie) OS since we do not expect to use a monitor for
 a GUI so we do not need a windowing system.  You can install the full version
 but it will likely take longer to boot up and will take up more of the space on
 the SD card that you would like to reserve for animations.
@@ -60,6 +60,22 @@ sudo apt clean
 sudo rm -rf /var/lib/apt/lists/*
 sudo apt update
 ```
+
+After the apt update command above, you may still have old packages on the
+system.  You will likely get a message of the form:
+```
+72 packages can be upgraded. Run 'apt list --upgradable' to see them.
+```
+This indicates that some packages may be upgraded.  In my experience, it is
+not necessary to upgrade them for the headless prop controller to work.
+However, it may be a good idea to go ahead and upgrade all the stuff you 
+already have installed with:
+
+```
+sudo apt upgrade -y
+```
+
+Be very patient though.  This took 27 minutes on my gigabit network.
 
 Once the apt databases have been refreshed, we need to install the Direct
 Simplemedia Layer libraries.  These libraries support the pygame-ce Python
@@ -89,7 +105,8 @@ Next unzip the file with:
 unzip Hauntimator_LinuxMac_v0.1.3b.zip
 ```
 
-Finally, run the install_headless script that came with the software:
+Finally, run the install_headless script that came with the software.  This
+takes me four minutes with a gigabit network so relax and let it run.
 
 ```
 ./1031_Hauntimator/install_headless
@@ -161,6 +178,10 @@ specify the functionality of the Maestro inputs and outputs.  This file maps the
 port IDs designated in Hauntimator and referenced in the animation control files
 to specific Maestro boards and channels.
 
+Note that if there is no Maestro controller attached to the system the software will
+generally crash.  For the Pi Zero, if there is no USB to audio dongle attached,
+the software will crash.
+
 ### Desktop
 
 If the Maestro_Animator.py application is run on a desktop type of machine, it
@@ -170,9 +191,7 @@ control functions are available attached directly to the Maestros.  However, it
 is very useful for development and debugging purposes.  Trust me on this!
 
 The easiest way to run Maestro_Animator is to drag and drop a directory containing
-the desired animations to be played onto the Maestro_Animator desktop icon.  Note
-that if there is no Maestro controller attached to the system the software will
-generally crash and burn.
+the desired animations to be played onto the Maestro_Animator desktop icon
 
 ### Remote
 
