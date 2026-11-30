@@ -128,7 +128,7 @@ class Controller:
                 pass
             if ttyStr is None:
                 sys.stderr.write('\nWHOOPS - Could not find Maestro Command Port\n')
-                return
+                raise ConnectionError("Unable to find Maestro device")
         else:
             # Needs methods to verify also
             sys.stderr.write('\nWarning - Could not verify specified command device:' + ttyStr + ' is a Maestro Command Port\n')

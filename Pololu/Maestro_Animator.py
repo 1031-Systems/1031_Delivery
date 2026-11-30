@@ -459,7 +459,11 @@ if __name__ == "__main__":
 
     # Pygame
     pygame.init()
-    pygame.mixer.init()
+    try:
+        pygame.mixer.init()
+    except:
+        sys.stderr.write('\nWHOOPS - Could not initialize mixer - Missing audio device?\n')
+        raise ConnectionError("Unable to find audio device")
     pygame.mixer.music.set_volume(0.5)
 
     pygame.display.set_caption('Maestro_Animator')
