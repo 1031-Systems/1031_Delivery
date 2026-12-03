@@ -39,6 +39,7 @@ import AnimClasses
 
 #/* Define block */
 verbosity = False
+timing = False
 
 animPlayer = None
 animList = None
@@ -180,6 +181,11 @@ def mainEventLoop():
     lastTrigger = False
     lastInput = None
 
+    # Timing data
+    playTime = 0.0
+    playCount = 0
+    inputCount = 0
+
     def getMain():
         '''
         Checks input status of specific input, makes sure it is the same as 1 msec ago for debouncing,
@@ -317,6 +323,7 @@ def mainEventLoop():
                 trigger = pygame.event.Event(pygame.KEYUP, {'key':pygame.K_r})
                 pygame.event.post(trigger)
 
+            if timing: inputCount += 1
             time.sleep(0.001)
             currTime = time.monotonic() - startTime
 
@@ -324,7 +331,18 @@ def mainEventLoop():
 
         # Process an animation frame
         if currMode == PLAY or currMode == IDLE:
+            if timing:
+                playTime -= time.monotonic()
             done = animPlayer.setState(currTime)
+            if timing:
+                playTime += time.monotonic()
+                playCount += 1
+                if playCount % 500 == 0 and playCount > 0:
+                    print('Average playtime:', playTime / playCount)
+                    print('Average input checks per frame:', inputCount / playCount)
+                    playTime = 0.0
+                    playCount = 0
+                    inputCount = 0
             if done:
                 # print('Done with animation:', animPlayer.currAnim)
                 startTime = time.monotonic()
@@ -392,7 +410,13 @@ def print_usage(name):
     sys.stderr.write("\n\n");
 
 #/* Main */
-if __name__ == "__main__":
+def main():
+    global verbosity
+    global timing
+    global animList
+    global animPlayer
+    global printer
+
     # Initial values
     head = True
     path = _Dir
@@ -402,6 +426,8 @@ if __name__ == "__main__":
         if sys.argv[i] == '-' or sys.argv[i] == '-h' or sys.argv[i] == '-help':
             print_usage(sys.argv[0]);
             sys.exit(0);
+        elif sys.argv[i] == '-t' or sys.argv[i] == '-timing':
+            timing = True
         elif sys.argv[i] == '-v' or sys.argv[i] == '-verbose':
             verbosity = True
         elif sys.argv[i] == '-nohead':
@@ -474,4 +500,11 @@ if __name__ == "__main__":
     # Start the main loop
     mainEventLoop()
 
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ConnectionError as e:
+        # We throw a ConnectionError if no audio device or no Maestro
+        print('\nWHOOPS - ConnectionError:', e, file=sys.stderr)
 
