@@ -150,7 +150,8 @@ A pushbutton that makes contact only while holding it down is attached across
 pins 39 and 40 (GND and GPIO 21, respectively).  Then the service runs a
 Python program that monitors the button and runs shutdown if the button is held down
 for two seconds.  All this came from the above website, which talks about
-the Raspberry Pi but is identical for the Pi Zero.  The Python program 
+the Raspberry Pi running the Bookworm OS but is identical for the Pi Zero
+and the Trixie OS.  The Python program, shutdown_button.py, 
 for the service is located in the src directory.
 
 #### Animator Service
