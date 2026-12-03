@@ -16,13 +16,16 @@ operating the prop.
 The development of this capability was intended to support the Raspberry Pi Zero
 specifically.  In fact, it runs just fine on a Raspberry Pi.  Plausibly, it
 will work on other processors running Linux such as the Arduino UNO Q.  Less
-plausibly it could be ported to non-Linux platforms.  The installation process
+plausibly it could be ported to non-Linux platforms.  Maestro_Animator works
+on Mac and Windows as well as on Linux so plausibly such a system could be
+used for a prop.  The installation process
 is known to work on the Pi systems (not Pico) and is not, in any way, intended
 for any others.
 
-Of course, the Pico version of our software is also a headless prop controller,
+Of course, the Pico-based Animator hardware is also a headless prop controller,
 combining the processor and controller into a single custom board that the user
-may build for themselves.  This discussion will focus on a COTS (commercial off-
+may build for themselves.  The Maestro_Animator was developed to emulate the
+Animator hardware.  However, this discussion will focus on a COTS (commercial off-
 the-shelf) electronics system.
 
 ## Installation
@@ -75,7 +78,13 @@ already have installed with:
 sudo apt upgrade -y
 ```
 
-Be very patient though.  This took 27 minutes on my gigabit network.
+Be very patient though.  This took 27 minutes on my gigabit network.  If you
+want to know exactly how long it takes for your system, use the time command
+with any command as arguments, like this:
+
+```
+time sudo apt upgrade -y
+```
 
 Once the apt databases have been refreshed, we need to install the Direct
 Simplemedia Layer libraries.  These libraries support the pygame-ce Python
@@ -122,6 +131,89 @@ your network is slow.
 If you already have an installation, it is uninstalled prior to installing
 the new one.
 
+### Services for Headless Operation
+
+Services on Linux are programs that are run at startup.  There are several
+standard services that the Linux on the Zero runs as default.  We use two additional
+services to support an embedded operation.  i
+
+#### Shutdown Service
+
+The first one supports a shutdown
+button.  Powering off a running Linux system can corrupt the filesystem so a
+clean shutdown method is necessary.  If you are using a Zero W or a WiFi dongle,
+you can log in remotely and command a shutdown.  Easier is to add a shutdown
+button and a service that monitors that button and shuts down when commanded.
+The isntructions for adding the shutdown button came from this
+[website](https://electricalflux.com/mcu-raspberry/raspberry-pi-power-off-button-wiring-code).
+A pushbutton that makes contact only while holding it down is attached across
+pins 39 and 40 (GND and GPIO 21, respectively).  Then the service runs a
+Python program that monitors the button and runs shutdown if the button is held down
+for two seconds.  All this came from the above website, which talks about
+the Raspberry Pi but is identical for the Pi Zero.  The Python program 
+for the service is located in the src directory.
+
+#### Animator Service
+
+The second service is the Animator service.  This service runs a bash script
+named Animator.bash located in the src directory of the installation.  Then
+the script runs the Maestro_Animator tool in headless mode and points it to
+the default Animations directory in the home directory.  When it starts up,
+it reads the list of animations found in the specified directory and is ready
+to play them based on the settings.  This service runs until the Zero is
+shut down.
+
+#### Service Tips
+
+Services have a variety of settings.  In particular, for these two services,
+they are designed to restart after 5 seconds if they fault out.  This makes
+them more robust.  The shutdown button service should be very robust.   However,
+the Animator service has several reasons that it might fail.  Here are some useful
+tips:
+
+- How to tell if Animator is running: Once the Zero boots up (about 2 minutes), the
+yellow LED on the Maestro should begin blinking rapidly.  If it does not begin
+blinking rapidly it could be:
+    - No Maestro board is attached (program terminates)
+    - No audio system is attached via USB dongle (program terminates)
+    - No animations are present in the specified directory (program continues)
+    - No input is requested from the Maestro (program continues)
+    - Service failed to start
+    - Zero failed to boot due to missing SD card or other fault
+
+- To narrow down the above possibilities, you can do the following:
+    - Log in to the Zero (if you cannot it likely did not boot)
+    - Run the command: systemctl is-active Animator
+    - If the output says:
+        - active: No animations were found or no input is requested
+        - activating: No Maestro board or no audio dongle (program quit and is being restarted)
+        - inactive: Service did not start likely due to incomplete installation
+    - To check if no Maestro or audio dongle was found run: systemctl status Animator
+        - At the end of the output should be a message from the software
+    - To check for missing animations run: ls -l ~/Animations
+        - If the list does not contain expected animations reinstall them
+    - To check on inputs specified, examine the tabledefs being used
+        - First look for one in your output from running: ls -l ~/Animations
+        - If not present run: ls -l install_directory/Pololu_headless/Pololu/lib
+        - Discussion below describes how inputs should be specified in the tabledefs file
+
+Other problems likely to be encountered are:
+
+- Animations begin randomly or terminate randomly
+    - Likely the inputs are open or missing pullup resistors and are floating
+- Animations fail to start when signaled
+    - Inputs are floating as above
+    - Input channels do not match assignments in tabledefs file
+- Animations run but wrong things are activated at the wrong times
+    - Output channels do not match assignments in tabledefs file
+- Animations run but no audio
+    - Verify amp and speaker connections
+    - Verify audio files in Animations directory (run: aplay ~/Animations/audiofile.wav)
+    - Verify animation has associated audio file
+        - By default animation and audio files have same name with different extensions
+        - animList file can override this and specify animation without audio
+        - animList files are discussed more below
+
 ### Installing Animation(s)
 
 To install animations on the Zero, the animation files must be copied to the
@@ -137,10 +229,10 @@ it might work with those as well.  The control files are comma-separated value
 (CSV) files in ASCII format.
 
 In addition to the animation files, there may be an animList file and a tabledefs
-file.  The animList file described a bit more down below, specifies playback
+file.  The animList file, described a bit more down below, specifies playback
 order, allows animations without audio and audio without animations, and assigns
 animations to inputs.  The tabledefs file maps logical ports used in Hauntimator 
-and contained in the CSV file to physical pins for channels on the Maestro.  The
+and contained in the CSV file to physical pins for channels on the Maestro.  A
 default tabledefs file is embedded in the installed software so it is often
 simpler to include a tabledefs file to be used with its associated animations.
 
@@ -151,7 +243,7 @@ animation files over to the Zero, like this:
 scp [filelist] userID@raspberrypi:/home/userID/Animations
 ```
 
-To make the process simpler and more automated, set up a mirror Animations
+To make the process even simpler and more automated, set up a mirror Animations
 directory on your desktop machine and copy everything at once with:
 
 ```
@@ -179,8 +271,8 @@ port IDs designated in Hauntimator and referenced in the animation control files
 to specific Maestro boards and channels.
 
 Note that if there is no Maestro controller attached to the system the software will
-generally crash.  For the Pi Zero, if there is no USB to audio dongle attached,
-the software will crash.
+generally stop and output a message.  For the Pi Zero, if there is no USB to
+audio dongle attached, the software will stop and output a message.
 
 ### Desktop
 
@@ -208,7 +300,7 @@ install_directory/Maestro_Animator -nohead -a /home/userID/Animations
 
 ### Headless
 
-When running the system as an embedded controller with no interface at all, there
+When running the system as an embedded controller with no user interface at all, there
 is a Linux service that is set up to run Maestro_Animator.py at startup.  This
 service is set up when you run install_headless with references to the installation
 created and the userID under which it is run.  When the processor boots up, it runs
