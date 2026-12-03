@@ -135,7 +135,7 @@ the new one.
 
 Services on Linux are programs that are run at startup.  There are several
 standard services that the Linux on the Zero runs as default.  We use two additional
-services to support an embedded operation.  i
+services to support an embedded operation.
 
 #### Shutdown Service
 
@@ -476,6 +476,29 @@ will be played when no other animation is playing.  In this case, the idle anima
 has been specified with audio but no animation.  Note that the idle animation
 is optional and if not specified will result in no action between other animations.
 
+***
+
+
+## Installation Command Summary
+
+These are all the necessary commands for preparing the Raspberry Pi OS and installing
+the 1031_Systems tools on it:
+
+```
+sudo apt clean
+sudo rm -rf /var/lib/apt/lists/*
+sudo apt update
+sudo apt-get install -y libsdl2-2.0-0
+sudo apt-get install -y libsdl2-mixer-2.0-0
+wget https://github.com/1031-Systems/1031_Delivery/releases/download/v0.1.3b/Hauntimator_LinuxMac_v0.1.3b.zip
+unzip Hauntimator_LinuxMac_v0.1.3b.zip
+./1031_Hauntimator/install_headless
+```
+
+Note that the URL for the wget is subject to change as new versions of our software
+are released.  Find the latest release at:
+https://github.com/1031-Systems/1031_Delivery/releases/latest
+and use the LinuxMac zip URL from there.
 
 ***
 
