@@ -4,6 +4,33 @@
 <!-- included herein by reference. -->
 
 
+# Table of Contents
+
+  - [Headless Prop Controllers](#headless-prop-controllers)
+    - [Software Installation](#software-installation)
+      - [Install Raspberry Pi OS](#install-raspberry-pi-os)
+      - [Update the OS](#update-the-os)
+      - [Installing Necessary Modules](#installing-necessary-modules)
+      - [Installing Software from 1031_Systems](#installing-software-from-1031_systems)
+      - [Services for Headless Operation](#services-for-headless-operation)
+        - [Shutdown Service](#shutdown-service)
+        - [Animator Service](#animator-service)
+        - [Service Tips](#service-tips)
+      - [Installing Animation(s)](#installing-animation(s))
+    - [Maestro_Animator.py](#maestro_animator.py)
+      - [Desktop](#desktop)
+      - [Remote](#remote)
+      - [Headless](#headless)
+    - [Setting Up the Maestro(s)](#setting-up-the-maestro(s))
+      - [Serial Settings Tab](#serial-settings-tab)
+      - [Channel Settings Tab](#channel-settings-tab)
+    - [Using tabledefs](#using-tabledefs)
+      - [Archived tabledefs files](#archived-tabledefs-files)
+      - [Mapping Servo Ports](#mapping-servo-ports)
+      - [Mapping Digital Output Ports](#mapping-digital-output-ports)
+      - [Mapping Digital Input Ports](#mapping-digital-input-ports)
+    - [Software Installation Command Summary](#software-installation-command-summary)
+
 # Headless Prop Controllers
 
 As you create various props, it may become desirable to integrate a prop controller
@@ -28,7 +55,9 @@ may build for themselves.  The Maestro_Animator was developed to emulate the
 Animator hardware.  However, this discussion will focus on a COTS (commercial off-
 the-shelf) electronics system.
 
-## Installation
+## Software Installation
+
+### Install Raspberry Pi OS
 
 The headless version of our software uses the Maestro_Animator tool to command
 the Maestro to operate the prop according to the animation control file.  It runs
@@ -52,6 +81,8 @@ web for installing the various necessities.
 
 Once the Zero is booted up, login either by ssh or by attaching a monitor and
 keyboard and directly logging in.  Either way works.
+
+### Update the OS
 
 Unfortunately, the OS image may be somewhat out of data in its tables of repos
 and mirror sites for installing libraries and modules.  For this reason, it is
@@ -86,6 +117,8 @@ with any command as arguments, like this:
 time sudo apt upgrade -y
 ```
 
+### Installing Necessary Modules
+
 Once the apt databases have been refreshed, we need to install the Direct
 Simplemedia Layer libraries.  These libraries support the pygame-ce Python
 module we are using for audio playback.  To install these libraries, use
@@ -95,6 +128,8 @@ apt as follows:
 sudo apt-get install -y libsdl2-2.0-0
 sudo apt-get install -y libsdl2-mixer-2.0-0
 ```
+
+### Installing Software from 1031_Systems
 
 Once the above commands complete (many minutes depending on network
 speed), we are ready to download and install the software from 1031_Systems.
@@ -144,7 +179,7 @@ button.  Powering off a running Linux system can corrupt the filesystem so a
 clean shutdown method is necessary.  If you are using a Zero W or a WiFi dongle,
 you can log in remotely and command a shutdown.  Easier is to add a shutdown
 button and a service that monitors that button and shuts down when commanded.
-The isntructions for adding the shutdown button came from this
+The instructions for adding the shutdown button came from this
 [website](https://electricalflux.com/mcu-raspberry/raspberry-pi-power-off-button-wiring-code).
 A pushbutton that makes contact only while holding it down is attached across
 pins 39 and 40 (GND and GPIO 21, respectively).  Then the service runs a
@@ -212,8 +247,8 @@ Other problems likely to be encountered are:
     - Verify audio files in Animations directory (run: aplay ~/Animations/audiofile.wav)
     - Verify animation has associated audio file
         - By default animation and audio files have same name with different extensions
-        - animList file can override this and specify animation without audio
-        - animList files are discussed more below
+        - animlist file can override this and specify animation without audio
+        - animlist files are discussed more below
 
 ### Installing Animation(s)
 
@@ -229,8 +264,8 @@ elsewhere so we assume they are here also but pygame also accepts mp3 and ogg so
 it might work with those as well.  The control files are comma-separated value
 (CSV) files in ASCII format.
 
-In addition to the animation files, there may be an animList file and a tabledefs
-file.  The animList file, described a bit more down below, specifies playback
+In addition to the animation files, there may be an animlist file and a tabledefs
+file.  The animlist file, described a bit more down below, specifies playback
 order, allows animations without audio and audio without animations, and assigns
 animations to inputs.  The tabledefs file maps logical ports used in Hauntimator 
 and contained in the CSV file to physical pins for channels on the Maestro.  A
@@ -260,7 +295,7 @@ process.
 The Maestro_Animator.py application emulates most of the functionality of the
 Pico-based Animator-I while running on a PC or our headless machine.  This includes a local
 filesystem that contains an Animations directory containing
-animations and associated audio files.  It supports an animList file
+animations and associated audio files.  It supports an animlist file
 format allowing specific animations to be ordered and linked to specific inputs.
 It supports continuous playback mode as well as idle mode
 where a specific animation is run if no other animation has been triggered.  It
@@ -309,7 +344,7 @@ Maestro_Animator.py with -nohead and pointing to the Animations directory in the
 user's home directory.  Thus, once the processor is fully booted up, the animations
 for the prop are ready to run.
 
-## Installing the Maestro(s)
+## Setting Up the Maestro(s)
 
 In general, the MaestroControlCenter application from Pololu must be used to set
 up all of the Maestros to be used in the system.  Each one must be connected via
@@ -457,7 +492,7 @@ configureMaestroDigitalInputs(boardid=14, firstindex=0, firstchannel=4, count=4)
 
 Here we define four inputs, indexed 0-3, on board 14, channels 4-7.  This sets up
 four additional inputs that may be mapped to run specific animations via the
-animList file.  This is an example animList file illustrating how the inputs
+animlist file.  This is an example animlist file illustrating how the inputs
 may be mapped to animations:
 
 ```
@@ -467,7 +502,7 @@ third.csv,third.wav,2
 ,theRaven.wav,idle
 ```
 
-This animList file specifies three playable animations and an idle animation.  The
+This animlist file specifies three playable animations and an idle animation.  The
 first animation is triggerable by the Trigger or Main inputs.  The
 second one will be played in order after the first if the standard triggers are used
 or may be triggered specifically by input 0, which is mapped to board 14, channel 4.
@@ -480,9 +515,9 @@ is optional and if not specified will result in no action between other animatio
 ***
 
 
-## Installation Command Summary
+## Software Installation Command Summary
 
-These are all the necessary commands for preparing the Raspberry Pi OS and installing
+These are all the necessary commands for updating the Raspberry Pi OS and installing
 the 1031_Systems tools on it:
 
 ```
